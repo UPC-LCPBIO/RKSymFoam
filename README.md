@@ -19,6 +19,26 @@ A separate branch RKSymLES is created for a version of RKSymFoam which
 supports the usage of LES models. Models that are readily available in
 OpenFOAM are supported by this solver.
 
+## RKSymProjFoam
+
+A projection variant of RKSymFoam, in applications/solvers/RKSymProjFoam, with
+the same spatial discretisation and Runge-Kutta library. For explicit schemes it
+gives the same solution as RKSymFoam. The differences are:
+
+* Implicit terms are solved for, followed by one constant-coefficient Poisson
+equation per stage. Entry nInner is not used
+* DIRK schemes extrapolate the convecting flux in time, which gives second
+order with nOuter 1. Use "phiExtrapolation no;" to switch off
+* Non-zero and time-varying prescribed pressures are taken into account
+* The IMEX schemes (Ascher\*) are recommended if the viscous time step
+restriction matters, e.g. on wall-refined meshes. The matrix for U is then
+symmetric, such that a symmetric solver has to be chosen (e.g. PCG with DIC)
+* The initial p has to be consistent with the prescribed values on its patches
+* As in RKSymFoam, no non-orthogonal correction is applied
+
+The test case is cases/womersleyChannel, pulsatile channel flow driven by a
+time-varying prescribed pressure, with an analytical solution.
+
 ## RKSymMagFoam
 
 An extension of RKSymFoam to handle magnetohydrodynamic flows at low 

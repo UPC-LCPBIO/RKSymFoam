@@ -7,4 +7,6 @@ wmake applications/utilities/setTaylorGreenFields
 
 wmake applications/solvers/RKSymFoam
 
+wmake applications/solvers/RKSymProjFoam
+
 wmake applications/solvers/RKSymMagFoam
