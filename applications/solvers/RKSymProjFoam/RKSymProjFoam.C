@@ -79,84 +79,102 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+    // With frozenFlow the velocity and pressure are kept as they are read and
+    // only the particles are advanced, which is much cheaper for a steady flow
+    const Switch frozenFlow
+    (
+        scheme.dict().lookupOrDefault<Switch>("frozenFlow", false)
+    );
+
+    if (frozenFlow)
+    {
+        Info<< "Frozen flow: only the particles are advanced" << endl;
+    }
+
     Info<< "\nStarting time loop\n" << endl;
 
     while (runTime.run())
     {
-        #include "readTimeControls.H"
-        #include "CourantNo.H"
-        #include "setDeltaT.H"
-
         runTime++;
 
         Info << "Time = " << runTime.timeName() << endl;
 
-        // Volumetric interpolation used, see references at top of RKSymFoam.C
-        nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
-
-        const Switch phiExtrapolation
-        (
-            scheme.dict().lookupOrDefault<Switch>("phiExtrapolation", true)
-        );
-
-        // Without correction the operators are symmetric, but not consistent on
-        // non-orthogonal meshes
-        const Switch nonOrthCorrection
-        (
-            scheme.dict().lookupOrDefault<Switch>("nonOrthogonalCorrection", false)
-        );
-
-        // Number of times the Poisson equation is repeated with updated correction
-        const label nNonOrthCorr
-        (
-            nonOrthCorrection
-          ? scheme.dict().lookupOrDefault<label>("nNonOrthogonalCorrectors", 1)
-          : 0
-        );
-
-        while (scheme.stageLoop())
+        if (!frozenFlow)
         {
-            // Convection (A) and diffusion (B), stored for later stages
-            fvVectorMatrix UEqnSourceA(U, dimVolume*dimVelocity/dimTime);
-            fvVectorMatrix UEqnSourceB(U, dimVolume*dimVelocity/dimTime);
+            #include "readTimeControls.H"
+            #include "CourantNo.H"
+            #include "setDeltaT.H"
 
-            // C = 0 in an explicit first stage: values at t^n
-            setStageBoundary(U, scheme.C());
+            // Volumetric interpolation used, see references at top of RKSymFoam.C
+            nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
 
-            // The pressure of a stage acts as the average over [t^n, t^n + C*dt].
-            // Prescribing it at the middle of this interval gives second order,
-            // while its value at the end would only give first order.
-            setStageBoundary(p, 0.5*scheme.C());
+            const Switch phiExtrapolation
+            (
+                scheme.dict().lookupOrDefault<Switch>("phiExtrapolation", true)
+            );
 
-            if (scheme.solve())
+            // Without correction the operators are symmetric, but not consistent on
+            // non-orthogonal meshes
+            const Switch nonOrthCorrection
+            (
+                scheme.dict().lookupOrDefault<Switch>("nonOrthogonalCorrection", false)
+            );
+
+            // Number of times the Poisson equation is repeated with updated correction
+            const label nNonOrthCorr
+            (
+                nonOrthCorrection
+              ? scheme.dict().lookupOrDefault<label>("nNonOrthogonalCorrectors", 1)
+              : 0
+            );
+
+            while (scheme.stageLoop())
             {
-                // A linear combination of solenoidal fluxes is solenoidal
-                if (scheme.implicitStageA() && phiExtrapolation)
+                // Convection (A) and diffusion (B), stored for later stages
+                fvVectorMatrix UEqnSourceA(U, dimVolume*dimVelocity/dimTime);
+                fvVectorMatrix UEqnSourceB(U, dimVolume*dimVelocity/dimTime);
+
+                // C = 0 in an explicit first stage: values at t^n
+                setStageBoundary(U, scheme.C());
+
+                // The pressure of a stage acts as the average over [t^n, t^n + C*dt].
+                // Prescribing it at the middle of this interval gives second order,
+                // while its value at the end would only give first order.
+                setStageBoundary(p, 0.5*scheme.C());
+
+                if (scheme.solve())
                 {
-                    phi +=
-                        scheme.C()*(runTime.deltaT()/runTime.deltaT0())
-                       *(phi.oldTime() - phi.oldTime().oldTime());
+                    // A linear combination of solenoidal fluxes is solenoidal
+                    if (scheme.implicitStageA() && phiExtrapolation)
+                    {
+                        phi +=
+                            scheme.C()*(runTime.deltaT()/runTime.deltaT0())
+                           *(phi.oldTime() - phi.oldTime().oldTime());
+                    }
+
+                    while (scheme.outerLoop())
+                    {
+                        nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
+
+                        #include "UEqn.H"
+                        #include "pEqn.H"
+                    }
                 }
 
-                while (scheme.outerLoop())
-                {
-                    nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
-
-                    #include "UEqn.H"
-                    #include "pEqn.H"
-                }
+                #include "storeStage.H"
             }
 
-            #include "storeStage.H"
+            // Keep the pressure as used in the last stage for the next predictor, and
+            // leave the prescribed values at t^{n+1} on the patches of p. The interior
+            // of p is the average over the time step.
+            pn == p;
+            setStageBoundary(p, 1.0);
         }
 
-        // Keep the pressure as used in the last stage for the next predictor, and
-        // leave the prescribed values at t^{n+1} on the patches of p. The interior
-        // of p is the average over the time step.
-        pn == p;
-        setStageBoundary(p, 1.0);
-
-        turbulence->correct();
+        if (!frozenFlow)
+        {
+            turbulence->correct();
+        }
 
         if (cloudPtr.valid())
         {

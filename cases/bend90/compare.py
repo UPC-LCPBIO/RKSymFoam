@@ -47,31 +47,33 @@ active = field('active', time)
 pos = field('positions' if os.path.exists(os.path.join(
     time, 'lagrangian/kinematicCloud/positions')) else 'coordinates', time)
 
-nInjected = len(field('d', times[1]))//len(set('%.4g' % v for v in field('d', times[1])))
-
-inBend = []
-for (x, y, z), a in zip(pos, active):
-    if a:
-        continue
-    # The bend starts at x = Li and turns towards -y about (Li, -Rb)
-    inBend.append(x >= Li and y >= -Rb)
+# Every injector releases all the positions of the file
+text = open('constant/particlePositions').read()
+nInjected = int(re.search(r'\n(\d+)\n\(', text).group(1))
 
 count = {}
-for di, b in zip(d, inBend):
+for di, (x, y, z), a in zip(d, pos, active):
     key = round(di, 12)
-    count.setdefault(key, [0, 0])
-    count[key][0] += 1
-    count[key][1] += b
+    c = count.setdefault(key, [0, 0])
+    if a:
+        c[0] += 1                           # still in flight
+    elif x >= Li and y >= -Rb:
+        c[1] += 1                           # deposited in the bend, which starts
+                                            # at x = Li and turns about (Li, -Rb)
 
-print('time %s, %d parcels in the domain, %d still in flight'
-      % (time, len(d), sum(1 for a in active if a)))
-print('%8s %10s %12s %12s' % ('St', 'simulation', 'experiment', 'difference'))
+print('time %s, %d parcels injected per Stokes number' % (time, nInjected))
+print('%7s %9s %12s %12s %11s'
+      % ('St', 'bend', 'experiment', 'difference', 'in flight'))
 
 for di in sorted(count):
     St = rhop*di**2*Um/(18*rho*nu*R)
-    n, nb = count[di]
-    eta = 100.0*nb/nInjected
+    nFlight, nBend = count[di]
+    eta = 100.0*nBend/nInjected
     near = min(experiment, key=lambda e: abs(e[0] - St))
-    tag = '%10.1f %10.1f' % (near[1], eta - near[1]) if abs(near[0] - St) < 0.02 \
-        else '%10s %10s' % ('-', '-')
-    print('%8.3f %9.1f %%%s' % (St, eta, tag))
+    tag = ('%11.1f %%%11.1f' % (near[1], eta - near[1])
+           if abs(near[0] - St) < 0.02 else '%13s%12s' % ('-', '-'))
+    print('%7.3f %8.1f %%%s %9.1f %%'
+          % (St, eta, tag, 100.0*nFlight/nInjected))
+
+print('\nParticles still in flight have not reached a wall or the outlet: the run'
+      '\nis too short if their number is not small.')

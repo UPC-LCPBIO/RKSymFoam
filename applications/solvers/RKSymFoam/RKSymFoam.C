@@ -88,70 +88,89 @@ int main(int argc, char *argv[])
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+    // With frozenFlow the velocity and pressure are kept as they are read and
+    // only the particles are advanced, which is much cheaper for a steady flow
+    const Switch frozenFlow
+    (
+        scheme.dict().lookupOrDefault<Switch>("frozenFlow", false)
+    );
+
+    if (frozenFlow)
+    {
+        Info<< "Frozen flow: only the particles are advanced" << endl;
+    }
+
     Info<< "\nStarting time loop\n" << endl;
 
     while (runTime.run())
     {
-        #include "readTimeControls.H"
-        #include "CourantNo.H"
-        #include "setDeltaT.H"
-
         runTime++;
 
         Info << "Time = " << runTime.timeName() << endl;
 
-        // Volumetric interpolation used, see references at top of RKSymFoam.C
-        // Turbulence model is required, to run DNS, set:
-        // 1. <transportModel Newtonian;> in constant/transportProperties, and
-        // 2. <simulationType laminar;> in constant/turbulenceProperties
-        nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
-
-        pn = p.oldTime();
-
-        // Loop over stages of Butcher Tableau
-        // Each line in the tableau represents a stage, e.g. ForwardEuler has 2 stages
-        // stageLoop function sets K and Kf which contain convection and diffusion
-        // of previous stages multiplied by the coefficient from the Butcher Tableau
-        while (scheme.stageLoop())
+        if (!frozenFlow)
         {
-            // Initialise convection (A) and diffusion (B) source fields used in UEqn.H 
-            // and pEqn.H, they are updated during this stage and stored for later stages
-            fvVectorMatrix UEqnSourceA(U, dimVolume*dimVelocity/dimTime);
-            fvVectorMatrix UEqnSourceB(U, dimVolume*dimVelocity/dimTime);
+            #include "readTimeControls.H"
+            #include "CourantNo.H"
+            #include "setDeltaT.H"
 
-            // Each stage has to solve for pressure unless the stage is both:
-            // 1. Explicit, and
-            // 2. The first stage of the scheme
-            if (scheme.solve())
+            // Volumetric interpolation used, see references at top of RKSymFoam.C
+            // Turbulence model is required, to run DNS, set:
+            // 1. <transportModel Newtonian;> in constant/transportProperties, and
+            // 2. <simulationType laminar;> in constant/turbulenceProperties
+            nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
+
+            pn = p.oldTime();
+
+            // Loop over stages of Butcher Tableau
+            // Each line in the tableau represents a stage, e.g. ForwardEuler has 2 stages
+            // stageLoop function sets K and Kf which contain convection and diffusion
+            // of previous stages multiplied by the coefficient from the Butcher Tableau
+            while (scheme.stageLoop())
             {
-                // Similar to PISO outer iteration loop
-                while (scheme.outerLoop())
+                // Initialise convection (A) and diffusion (B) source fields used in UEqn.H 
+                // and pEqn.H, they are updated during this stage and stored for later stages
+                fvVectorMatrix UEqnSourceA(U, dimVolume*dimVelocity/dimTime);
+                fvVectorMatrix UEqnSourceB(U, dimVolume*dimVelocity/dimTime);
+
+                // Each stage has to solve for pressure unless the stage is both:
+                // 1. Explicit, and
+                // 2. The first stage of the scheme
+                if (scheme.solve())
                 {
-                    // Volumetric interpolation used, see references at top of RKSymFoam.C
-                    // Turbulence model is required, to run DNS, set:
-                    // 1. <transportModel Newtonian;> in constant/transportProperties, and
-                    // 2. <simulationType laminar;> in constant/turbulenceProperties
-                    nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
-
-                    #include "UEqn.H"
-
-                    // Similar to PISO inner iteration loop
-                    while (scheme.innerLoop())
+                    // Similar to PISO outer iteration loop
+                    while (scheme.outerLoop())
                     {
-                        #include "pEqn.H"
+                        // Volumetric interpolation used, see references at top of RKSymFoam.C
+                        // Turbulence model is required, to run DNS, set:
+                        // 1. <transportModel Newtonian;> in constant/transportProperties, and
+                        // 2. <simulationType laminar;> in constant/turbulenceProperties
+                        nuf = reverseLinear<scalar>(mesh).interpolate(turbulence->nuEff());
+
+                        #include "UEqn.H"
+
+                        // Similar to PISO inner iteration loop
+                        while (scheme.innerLoop())
+                        {
+                            #include "pEqn.H"
+                        }
                     }
                 }
+
+                // Stores the pressure, convection and diffusion of this stage
+                // to be used in subsequent stages
+                #include "store.H"
             }
 
-            // Stores the pressure, convection and diffusion of this stage
-            // to be used in subsequent stages
-            #include "store.H"
+            // Turbulence model is required, to run DNS, set:
+            // 1. <transportModel Newtonian;> in constant/transportProperties, and
+            // 2. <simulationType laminar;> in constant/turbulenceProperties
         }
 
-        // Turbulence model is required, to run DNS, set:
-        // 1. <transportModel Newtonian;> in constant/transportProperties, and
-        // 2. <simulationType laminar;> in constant/turbulenceProperties
-        turbulence->correct();
+        if (!frozenFlow)
+        {
+            turbulence->correct();
+        }
 
         if (cloudPtr.valid())
         {
