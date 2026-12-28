@@ -14,7 +14,11 @@ Differences with RKSymFoam:
   Switch off with "phiExtrapolation no;" in the RungeKutta dictionary.
 - Prescribed velocities are imposed at the stage time and prescribed pressures at
   the middle of the stage interval. Non-zero and time-varying prescribed pressures
-  are taken into account. The initial p has to be consistent with its patches. */
+  are taken into account. The initial p has to be consistent with its patches.
+- Optional non-orthogonal correction of diffusion and of the Poisson equation, by
+  "nonOrthogonalCorrection yes;" in the RungeKutta dictionary (default no). The
+  operators are then consistent on non-orthogonal meshes, at the cost of their
+  exact symmetry. */
 
 
 #include "fvCFD.H"
@@ -31,6 +35,7 @@ Differences with RKSymFoam:
 #include "gaussConvectionScheme.H"
 #include "gaussLaplacianScheme.H"
 #include "uncorrectedSnGrad.H"
+#include "nonOrthDiffusion.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -57,8 +62,9 @@ int main(int argc, char *argv[])
 
     turbulence->validate();
 
-    // Two time levels are needed for the flux extrapolation
+    // Two time levels are needed for extrapolation to the stages
     phi.oldTime().oldTime();
+    U.oldTime().oldTime();
 
     // Forced assignment, to include the values on fixed-value patches
     pn == p;
@@ -83,6 +89,21 @@ int main(int argc, char *argv[])
         const Switch phiExtrapolation
         (
             scheme.dict().lookupOrDefault<Switch>("phiExtrapolation", true)
+        );
+
+        // Without correction the operators are symmetric, but not consistent on
+        // non-orthogonal meshes
+        const Switch nonOrthCorrection
+        (
+            scheme.dict().lookupOrDefault<Switch>("nonOrthogonalCorrection", false)
+        );
+
+        // Number of times the Poisson equation is repeated with updated correction
+        const label nNonOrthCorr
+        (
+            nonOrthCorrection
+          ? scheme.dict().lookupOrDefault<label>("nNonOrthogonalCorrectors", 1)
+          : 0
         );
 
         while (scheme.stageLoop())

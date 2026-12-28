@@ -28,6 +28,11 @@ if (!scheme.lastStage())
                     fv::uncorrectedSnGrad<vector>(mesh)
                 ).fvmLaplacian(nuf, U)
             );
+
+            if (nonOrthCorrection)
+            {
+                UEqnSourceB += nonOrthDiffusion(nuf, U);
+            }
         }
         else
         {

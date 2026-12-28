@@ -36,44 +36,69 @@ forAll(pCorr.boundaryField(), patchi)
     }
 }
 
-fvScalarMatrix pCorrEqn
-(
-    fv::gaussLaplacianScheme<scalar, scalar>
-    (
-        mesh,
-        reverseLinear<scalar>(mesh),        // Scheme is not used
-        fv::uncorrectedSnGrad<scalar>(mesh)
-    ).fvmLaplacian
-    (
-        surfaceScalarField
-        (
-            IOobject("one", runTime.timeName(), mesh),
-            mesh,
-            dimensionedScalar("one", dimless, 1.0)
-        ),
-        pCorr
-    )
- ==
-    fvc::div(phiStar)/dtStage
-);
-
 // Reference value accounts for the fact that pCorr is solved, pRefCell = -1 if it
 // is not on this processor
 const scalar pCorrRefValue =
     (pRefCell >= 0) ? pRefValue - pnPredCoef*pn[pRefCell] : 0.0;
-pCorrEqn.setReference(pRefCell, pCorrRefValue);
 
-pCorrEqn.solve
-(
-    mesh.solver
+for (label nonOrth = 0; nonOrth <= nNonOrthCorr; ++nonOrth)
+{
+    fvScalarMatrix pCorrEqn
     (
-        scheme.lastOuter() ? word(pCorr.name() + "Final") : pCorr.name()
-    )
-);
+        fv::gaussLaplacianScheme<scalar, scalar>
+        (
+            mesh,
+            reverseLinear<scalar>(mesh),        // Scheme is not used
+            fv::uncorrectedSnGrad<scalar>(mesh)
+        ).fvmLaplacian
+        (
+            surfaceScalarField
+            (
+                IOobject("one", runTime.timeName(), mesh),
+                mesh,
+                dimensionedScalar("one", dimless, 1.0)
+            ),
+            pCorr
+        )
+     ==
+        fvc::div(phiStar)/dtStage
+    );
 
-phi =
-    phiStar
-  - dtStage*mesh.magSf()*fv::uncorrectedSnGrad<scalar>(mesh).snGrad(pCorr);
+    // The same correction has to be used in the flux, such that it is solenoidal
+    tmp<surfaceScalarField> tCorrection;
+
+    if (nonOrthCorrection)
+    {
+        tCorrection =
+            mesh.magSf()*fv::correctedSnGrad<scalar>(mesh).correction(pCorr);
+
+        pCorrEqn += fvc::div(tCorrection());
+    }
+
+    pCorrEqn.setReference(pRefCell, pCorrRefValue);
+
+    pCorrEqn.solve
+    (
+        mesh.solver
+        (
+            scheme.lastOuter() && nonOrth == nNonOrthCorr
+          ? word(pCorr.name() + "Final")
+          : pCorr.name()
+        )
+    );
+
+    if (nonOrth == nNonOrthCorr)
+    {
+        phi =
+            phiStar
+          - dtStage*mesh.magSf()*fv::uncorrectedSnGrad<scalar>(mesh).snGrad(pCorr);
+
+        if (nonOrthCorrection)
+        {
+            phi -= dtStage*tCorrection;
+        }
+    }
+}
 
 #include "continuityErrs.H"
 

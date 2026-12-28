@@ -34,7 +34,11 @@ order with nOuter 1. Use "phiExtrapolation no;" to switch off
 restriction matters, e.g. on wall-refined meshes. The matrix for U is then
 symmetric, such that a symmetric solver has to be chosen (e.g. PCG with DIC)
 * The initial p has to be consistent with the prescribed values on its patches
-* As in RKSymFoam, no non-orthogonal correction is applied
+* As in RKSymFoam, no non-orthogonal correction is applied by default. The
+operators are then symmetric, but the solution does not converge to the exact one
+on non-orthogonal meshes (e.g. 3% error in the flow rate in a pipe with an O-grid
+mesh). With "nonOrthogonalCorrection yes;" the correction is applied, repeated
+nNonOrthogonalCorrectors times (default 1) per linear solve
 
 The test case is cases/womersleyChannel, pulsatile channel flow driven by a
 time-varying prescribed pressure, with an analytical solution.
