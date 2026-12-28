@@ -3,7 +3,8 @@ import matplotlib.pyplot as plt
 
 runDir = '../validation'
 
-cases = ['icoFoam', 'RKSymFoam']
+cases = ['icoFoam', 'RKSymFoam_BackwardEuler', 'RKSymFoam_Kutta',
+         'RKSymProjFoam_BackwardEuler', 'RKSymProjFoam_Kutta']
 
 nu = 0
 
