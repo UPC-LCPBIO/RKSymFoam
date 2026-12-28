@@ -20,8 +20,12 @@ elif [[ $SOLVER == "RKSymFoam" ]]; then
     echo "Running with RKSymFoam"
     SIMTYPEREQUIRED="true"
     RKSCHEMEREQUIRED="true"
+elif [[ $SOLVER == "RKSymProjFoam" ]]; then
+    echo "Running with RKSymProjFoam"
+    SIMTYPEREQUIRED="true"
+    RKSCHEMEREQUIRED="true"
 else
-    echo "Please enter solver <icoFoam>, <pimpleFoam> or <RKSymFoam> as first argument"
+    echo "Please enter solver <icoFoam>, <pimpleFoam>, <RKSymFoam> or <RKSymProjFoam> as first argument"
     exit
 fi
 
@@ -40,8 +44,12 @@ fi
 
 # Checking input arguments - Runge-Kutta scheme
 if [[ $RKSCHEMEREQUIRED == "true" ]]; then
-    if [[ $RKSCHEME != "BackwardEuler" && $RKSCHEME != "Kutta" ]]; then
-        echo "Please enter Runge-Kutta scheme <BackwardEuler> or <Kutta> as third argument"
+    RKSCHEMES=(Alexander3 Ascher121 Ascher122 Ascher222 Ascher232 Ascher233 \
+               BackwardEuler CrankNicolson DIRK2 DIRK3 DIRK4 ForwardEuler \
+               Hairer5 ImplicitMidpoint Kutta PS3p5q PS4p7q Theta)
+    if [[ ! " ${RKSCHEMES[*]} " =~ " ${RKSCHEME} " ]]; then
+        echo "Please enter one of these Runge-Kutta schemes as third argument:"
+        echo "    ${RKSCHEMES[*]}"
         exit
     fi
 else

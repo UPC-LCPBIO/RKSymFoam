@@ -3,10 +3,10 @@
 launchDir=$(pwd)
 templateDir="$launchDir"/../templateCase
 
-caseNames=(icoFoam RKSymFoam)
-solvers=(icoFoam RKSymFoam)
-simulationTypes=(none laminar)
-RKSchemes=(none BackwardEuler)
+caseNames=(icoFoam RKSymFoam_BackwardEuler RKSymFoam_Kutta RKSymProjFoam_BackwardEuler RKSymProjFoam_Kutta)
+solvers=(icoFoam RKSymFoam RKSymFoam RKSymProjFoam RKSymProjFoam)
+simulationTypes=(none laminar laminar laminar laminar)
+RKSchemes=(none BackwardEuler Kutta BackwardEuler Kutta)
 
 for iRun in "${!caseNames[@]}"; do
     caseName="${caseNames[$iRun]}"
