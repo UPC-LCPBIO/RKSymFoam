@@ -1,0 +1,26 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+application     RKSymProjFoam;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+
+// The flow develops until 0.02 s, when the particles are released
+endTime         0.05;
+deltaT          2e-05;
+
+writeControl    timeStep;
+writeInterval   50;
+purgeWrite      2;
+writeFormat     ascii;
+writePrecision  10;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable false;

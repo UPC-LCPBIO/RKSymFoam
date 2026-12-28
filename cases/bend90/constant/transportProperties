@@ -1,0 +1,15 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+
+transportModel  Newtonian;
+
+// Re = U D/nu = 1000, with U = 3.86 m/s and D = 3.95 mm
+nu              1.5247e-05;
+
+// Fluid density, needed for the forces on the particles
+rho             1.2;

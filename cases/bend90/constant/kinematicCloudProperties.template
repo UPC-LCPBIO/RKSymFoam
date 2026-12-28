@@ -1,0 +1,82 @@
+solution
+{
+    active          true;
+    coupled         false;          // One-way coupled
+    transient       yes;
+    cellValueSourceCorrection off;
+    maxCo           0.3;
+
+    interpolationSchemes
+    {
+        rho             cell;
+        U               cellPoint;
+        mu              cell;
+    }
+
+    integrationSchemes
+    {
+        U               Euler;
+    }
+
+    sourceTerms
+    {
+        schemes
+        {
+            U           semiImplicit 1;
+        }
+    }
+}
+
+constantProperties
+{
+    rho0            RHOP;
+    youngsModulus   1e9;
+    poissonsRatio   0.35;
+}
+
+subModels
+{
+    particleForces
+    {
+        sphereDrag;
+        gravity;
+    }
+
+    injectionModels
+    {
+INJECTORS
+    }
+
+    dispersionModel none;
+
+    // The droplets of the experiment stick to the wall. Parcel numbers are given
+    // per injector, i.e. per Stokes number
+    patchInteractionModel localInteraction;
+
+    localInteractionCoeffs
+    {
+        writeFields     no;
+
+        patches
+        (
+            "(wallInlet|bend|wallOutlet)"
+            {
+                type stick;
+            }
+
+            "(inlet|outlet)"
+            {
+                type escape;
+            }
+        );
+    }
+
+    stochasticCollisionModel none;
+
+    surfaceFilmModel none;
+
+    collisionModel  none;
+}
+
+cloudFunctions
+{}

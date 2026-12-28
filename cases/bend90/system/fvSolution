@@ -1,0 +1,44 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+solvers
+{
+    pCorr
+    {
+        solver          GAMG;
+        smoother        DICGaussSeidel;
+        tolerance       1e-07;
+        relTol          0.01;
+    }
+
+    pCorrFinal
+    {
+        $pCorr;
+        relTol          0.001;
+    }
+
+    U
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-08;
+        relTol          0.0001;
+    }
+}
+
+RungeKutta
+{
+    scheme          Ascher233;
+    nOuter          1;
+    nInner          2;      // Only used by RKSymFoam
+    pnPredCoef      1;
+    pRefCell        0;
+    pRefValue       0;
+
+    nonOrthogonalCorrection yes;    // Only used by RKSymProjFoam
+}
