@@ -41,6 +41,7 @@ computing, 7(3), 870-891. */
 #include "turbulentTransportModel.H"
 #include "RungeKuttaScheme.H"
 #include "fvOptions.H"
+#include "basicKinematicCollidingCloud.H"
 
 // Include spatial discretisation schemes needed to preserve symmetry
 #include "midPoint.H"
@@ -61,6 +62,13 @@ int main(int argc, char *argv[])
     );
 
     #include "postProcess.H"
+
+    argList::addOption
+    (
+        "cloud",
+        "name",
+        "Name of the cloud, default kinematicCloud"
+    );
 
     #include "addCheckCaseOptions.H"
     #include "setRootCase.H"
@@ -144,6 +152,11 @@ int main(int argc, char *argv[])
         // 1. <transportModel Newtonian;> in constant/transportProperties, and
         // 2. <simulationType laminar;> in constant/turbulenceProperties
         turbulence->correct();
+
+        Info<< nl << "Evolving " << kinematicCloud.name() << endl;
+
+        muc = rhoc*turbulence->nu();
+        kinematicCloud.evolve();
 
         runTime.write();
 

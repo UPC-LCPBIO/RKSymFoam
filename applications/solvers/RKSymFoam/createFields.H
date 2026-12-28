@@ -165,3 +165,77 @@ if (!noModelNewtonian)
 {
     Info<< "Using turbulence model, N.B. fvSchemes entry used for turbulence->divDevRhoReff(U)" << endl;
 }
+
+// * * * * * * * * * * * * * * Lagrangian particles * * * * * * * * * * * * * //
+
+#include "readGravitationalAcceleration.H"
+
+const word kinematicCloudName
+(
+    args.getOrDefault<word>("cloud", "kinematicCloud")
+);
+
+// Density and dynamic viscosity are needed by the cloud, which works with
+// dimensional quantities, while the solver is incompressible and uses the
+// kinematic pressure and viscosity
+const dimensionedScalar rhoRef
+(
+    "rho",
+    dimDensity,
+    transportProperties.getOrDefault<scalar>("rho", 1.0)
+);
+
+volScalarField rhoc
+(
+    IOobject
+    (
+        "rho",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    mesh,
+    rhoRef
+);
+
+volScalarField muc
+(
+    IOobject
+    (
+        "mu",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        IOobject::NO_WRITE
+    ),
+    rhoc*nu
+);
+
+Info<< "Constructing kinematicCloud " << kinematicCloudName << endl;
+
+basicKinematicCollidingCloud kinematicCloud
+(
+    kinematicCloudName,
+    rhoc,
+    U,
+    muc,
+    g
+);
+
+// The momentum source of the particles is only added to the momentum equation
+// if the cloud is two-way coupled, which requires rho in transportProperties
+const Switch particleCoupling(kinematicCloud.solution().coupled());
+
+if (particleCoupling && !transportProperties.found("rho"))
+{
+    FatalErrorInFunction
+        << "A coupled cloud needs the density rho in transportProperties"
+        << exit(FatalError);
+}
+
+if (particleCoupling)
+{
+    Info<< "Particles are two-way coupled, with rho = " << rhoRef.value()
+        << endl;
+}

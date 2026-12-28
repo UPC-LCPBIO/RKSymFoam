@@ -1,0 +1,5 @@
+WallAdhesion/makeWallAdhesion_basicKinematicCloud.C
+WallAdhesion/makeWallAdhesion_basicKinematicCollidingCloud.C
+WallAdhesion/makeWallAdhesion_basicKinematicMPPICCloud.C
+
+LIB = $(FOAM_USER_LIBBIN)/libLagrangianAdhesion

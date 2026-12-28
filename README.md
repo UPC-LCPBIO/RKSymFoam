@@ -55,6 +55,53 @@ Alsalti-Baldellou, J. Rigola and F.X. Trias. A tutorial case for laminar
 magnetohydrodynamic duct flows are available in cases/laminarMHDDuct, 
 where a separate README is available with more info.
 
+## Lagrangian particles and particle-wall adhesion
+
+Both RKSymFoam and RKSymProjFoam carry a Lagrangian cloud
+(basicKinematicCollidingCloud) of OpenFOAM's own lagrangianIntermediate
+library, which is evolved after the flow has been advanced over the time step.
+The cloud is one-way coupled unless "coupled true;" is set in its solution
+dictionary, in which case the density rho has to be given in
+constant/transportProperties and the momentum of the particles is added to the
+momentum equation of every stage. A cloud other than kinematicCloud is selected
+with the -cloud option.
+
+In libraries/lagrangianAdhesion a patch interaction model wallAdhesion is added,
+in which the fate of a particle hitting a wall, deposition or rebound, follows
+from an adhesion model instead of being prescribed. The patches are given as in
+localInteraction, with the extra interactionType "adhesion", and the model is
+selected with adhesionModel:
+
+* hardSphere: the adhesive impulse of the extended hard-sphere model, from the
+Hamaker constant, the equilibrium separation delta0, the effective elasticity
+Ehat and the Hertzian contact time, is compared with the rebound impulse
+(Kosinski & Hoffmann 2009; Almohammed & Breuer 2016)
+* DLVO: the work needed to separate the particle from the wall against the van
+der Waals attraction and the double-layer repulsion is compared with its normal
+kinetic energy
+
+A particle that does not deposit rebounds with the restitution and friction
+coefficients of its patch. The model is registered for the kinematic, colliding
+and MPPIC clouds, so it is available to any solver that links the library, and
+it needs no change to OpenFOAM's own sources.
+
+The models were taken from a version of the solver that modified OpenFOAM's
+lagrangianIntermediate library directly (types stickA and stickB of a modified
+localInteraction). Two corrections were needed. In the hard-sphere model the
+adhesive and the rebound impulse were compared after both had been negated, so
+that the condition was always satisfied and every particle deposited whatever
+its velocity. In the DLVO model the separation was taken as the distance between
+the particle and the centre of the face it hit, which is of the order of the
+cell size instead of the molecular separation, so that the adhesive energy was
+some eight orders of magnitude too small and no particle ever deposited.
+
+### Test cases
+
+* cases/particleChannel: plane channel with particles injected at the inlet and
+an adhesion patch on the walls, a starting point for your own set-up
+* cases/channelSedimentation: deposition of particles settling from a laminar
+channel flow, with its exact solution in compare.py
+
 ## Authors
 
 The main structure of the solver, including the Runge-Kutta schemes was

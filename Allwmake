@@ -3,6 +3,8 @@
 
 wmake libso libraries/RungeKuttaSchemes
 
+wmake libso libraries/lagrangianAdhesion
+
 wmake applications/utilities/setTaylorGreenFields
 
 wmake applications/solvers/RKSymFoam

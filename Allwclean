@@ -2,6 +2,8 @@
 
 wclean libraries/RungeKuttaSchemes
 
+wclean libraries/lagrangianAdhesion
+
 wclean applications/utilities/setTaylorGreenFields
 
 wclean applications/solvers/RKSymFoam

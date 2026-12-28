@@ -26,6 +26,11 @@ fvVectorMatrix UEqn0
     scheme.K()
   - scheme.C()*gradpn*pnPredCoef
   + scheme.C()*fvOptions(U)
+  + (
+        particleCoupling
+      ? (scheme.C()/rhoRef)*kinematicCloud.SU(U)
+      : scheme.C()*fvm::Su(dimensionedVector(dimAcceleration, Zero), U)
+    )
 );
 
 // Convection is only added if it is implicit in this stage, such that the matrix

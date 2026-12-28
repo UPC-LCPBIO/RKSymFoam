@@ -1,0 +1,36 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+
+solvers
+{
+    "(pCorr|pCorrFinal)"
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-10;
+        relTol          0;
+    }
+
+    U
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       1e-10;
+        relTol          0;
+    }
+}
+
+RungeKutta
+{
+    scheme          Ascher233;
+    nOuter          1;
+    nInner          2;      // Only used by RKSymFoam
+    pnPredCoef      1;
+    pRefCell        0;
+    pRefValue       0;
+}

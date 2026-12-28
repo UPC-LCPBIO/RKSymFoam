@@ -1,0 +1,128 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      kinematicCloudProperties;
+}
+
+solution
+{
+    active          true;
+    coupled         false;          // One-way coupled
+    transient       yes;
+    cellValueSourceCorrection off;
+    maxCo           0.3;
+
+    interpolationSchemes
+    {
+        rho             cell;
+        U               cellPoint;
+        mu              cell;
+    }
+
+    integrationSchemes
+    {
+        U               Euler;
+    }
+
+    sourceTerms
+    {
+        schemes
+        {
+            U           semiImplicit 1;
+        }
+    }
+}
+
+constantProperties
+{
+    rho0            1000;
+    youngsModulus   1e9;
+    poissonsRatio   0.35;
+}
+
+subModels
+{
+    particleForces
+    {
+        sphereDrag;
+        gravity;
+    }
+
+    injectionModels
+    {
+        model1
+        {
+            type            patchInjection;
+            patch           inlet;
+            SOI             0;
+            massTotal       0;
+            parcelBasisType fixed;
+            nParticle       1;
+            parcelsPerSecond 2000;
+            duration 10.0;
+            U0 (0.02 0 0);
+            flowRateProfile constant 1;
+            sizeDistribution
+            {
+                type        fixedValue;
+                fixedValueDistribution { value 2.5e-06; }
+            }
+        }
+    }
+
+    dispersionModel none;
+
+    patchInteractionModel wallAdhesion;
+
+
+    wallAdhesionCoeffs
+    {
+        // Not used: the walls are of type stick, to isolate sedimentation
+        adhesionModel   hardSphere;
+
+        // Shared by both models
+        Hamaker         6.5e-20;    // [J]
+        delta0          4e-10;      // [m]
+
+        // hardSphere
+        Ehat            7.9e9;      // [Pa]
+        C               1;          // [-]
+        // deltaTdiff   0.2;        // [-], from e if omitted
+
+        // DLVO
+        debyeLength     1e-08;      // [m]
+        zetaPotential   -0.025;     // [V]
+        permittivity    78.5;       // [-]
+        adhesionThreshold 1;        // [-]
+
+        patches
+        (
+            walls
+            {
+                type    stick;
+                e       0.9;
+                mu      0;
+            }
+
+            "(inlet|outlet)"
+            {
+                type    escape;
+                e       1;
+                mu      0;
+            }
+        );
+
+        writeFields     false;
+    }
+
+    stochasticCollisionModel none;
+
+    surfaceFilmModel none;
+
+    collisionModel  none;
+}
+
+cloudFunctions
+{}
