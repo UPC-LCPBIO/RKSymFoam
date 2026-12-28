@@ -8,48 +8,48 @@ Class
 Description
     Patch interaction model in which the fate of a particle hitting a wall,
     deposition or rebound, follows from an adhesion model instead of being
-    prescribed. Two models are available, selected by adhesionModel:
+    prescribed. For patches of type "adhesion" the model is selected by
+    adhesionModel, the other types are those of localInteraction.
 
-    - hardSphere: the adhesive impulse of the extended hard-sphere model is
-      compared with the rebound impulse. See
+    With r the particle radius, m the mass of one particle, Un > 0 its normal
+    velocity relative to the wall and e the normal restitution coefficient:
 
-          Kosinski, P., & Hoffmann, A. C. (2009). Extension of the hard-sphere
-          particle-wall collision model to account for particle deposition.
-          Physical Review E, 79(6), 061302.
+    - hardSphere: deposition if the adhesive impulse per unit mass exceeds the
+      rebound velocity,
+
+          C (Ehat^2/(m^3 Un))^(1/5) (Hamaker/delta0^2) r^(4/5) deltaTdiff > e Un
+
+      The left-hand side is a van der Waals force ~ Hamaker r/delta0^2 acting
+      during a Hertzian contact time ~ (m^2 Ehat^2/(r Un))^(1/5). Ehat is
+      therefore an effective compliance [1/Pa], for example
+      (1 - nup^2)/Ep + (1 - nuw^2)/Ew, and not an elastic modulus.
+      A momentum-based model of this kind is presented in
 
           Almohammed, N., & Breuer, M. (2016). Modeling and simulation of
           particle-wall adhesion of aerosol particles in particle-laden
           turbulent flows. International Journal of Multiphase Flow, 85,
           142-156.
 
-      The particle deposits when the adhesive impulse exceeds the rebound
-      impulse of the hard-sphere model,
+    - DLVO: deposition if the adhesive energy exceeds a multiple of the normal
+      kinetic energy,
 
-          C (A/delta0^2) r^(4/5) (m^-3 Ehat^2 |Un|)^(1/5) dTau > (1 + e) m |Un|
+          (Fvdw - Fedl) r > adhesionThreshold m Un^2/2
 
-      with r the particle radius, m its mass, Un the normal relative velocity,
-      A the Hamaker constant, delta0 the equilibrium separation, Ehat the
-      effective elasticity, e the normal restitution coefficient and dTau the
-      dimensionless difference between the restitution and the compression
-      time, which is a function of e.
+      with the van der Waals and double-layer forces at separation delta0,
 
-    - DLVO: the work needed to separate the particle from the wall against the
-      DLVO forces, van der Waals attraction plus electrostatic double-layer
-      repulsion, is compared with its normal kinetic energy. See
+          Fvdw = Hamaker r/(6 delta0^2)
+          Fedl = 4 pi permittivity eps0 r zetaPotential^2
+                 exp(-delta0/debyeLength)/debyeLength
 
-          Ramezanpour, A., et al. (2019), and the DLVO theory, e.g.
-          Israelachvili, J. N. (2011). Intermolecular and surface forces.
+      The energy is estimated as force times particle radius. This is a
+      modelling choice of the original implementation, and much larger than the
+      work of the van der Waals force, which is Fvdw delta0.
 
-      The particle deposits when
+    A particle that does not deposit rebounds with e and mu of the patch. The
+    velocity lost to adhesion in a rebound is not modelled.
 
-          adhesionThreshold * W_sep > 0.5 m Un^2
-
-      Both models fall back on the rebound of StandardWallInteraction when the
-      particle does not deposit, with the restitution and friction coefficients
-      of the patch.
-
-      The interactionType of a patch is the same as in LocalInteraction, with
-      the addition of "adhesion", for which the model above is applied.
+    Both models originate from types stickA and stickB of a modified
+    localInteraction. See the README for the differences.
 
 SourceFiles
     WallAdhesion.C
@@ -116,14 +116,13 @@ private:
             //- Equilibrium separation distance [m]
             scalar delta0_;
 
-            //- Effective elasticity, Ehat = 4/3 E* [Pa]
+            //- Effective compliance [1/Pa]
             scalar Ehat_;
 
             //- Proportionality constant of the adhesive impulse [-]
             scalar C_;
 
-            //- Dimensionless difference between the restitution and the
-            //  compression time, negative to evaluate it from e [-]
+            //- Dimensionless time difference of the contact [-]
             scalar deltaTdiff_;
 
 
@@ -138,8 +137,8 @@ private:
             //- Relative permittivity of the fluid [-]
             scalar permittivity_;
 
-            //- Ratio of the separation work to the kinetic energy above which
-            //  the particle deposits [-]
+            //- Ratio of adhesive to normal kinetic energy above which the
+            //  particle deposits [-]
             scalar adhesionThreshold_;
 
 
@@ -168,14 +167,6 @@ private:
 
 
     // Private Member Functions
-
-        //- Separation work per unit of particle radius of the DLVO forces,
-        //  integrated from the equilibrium separation to infinity [J/m]
-        inline scalar separationWorkCoeff() const;
-
-        //- Dimensionless time difference of the hard-sphere model, from the
-        //  normal restitution coefficient
-        inline scalar deltaTdiff(const scalar e) const;
 
         //- Whether the particle deposits, from the adhesion model
         bool deposits
@@ -253,8 +244,6 @@ public:
 } // End namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-#include "WallAdhesionI.H"
 
 #ifdef NoRepository
     #include "WallAdhesion.C"

@@ -24,11 +24,6 @@ if (scheme.explicitStage())
         scheme.K()
       - scheme.C()*gradpn*pnPredCoef
       + scheme.C()*fvOptions(U)
-      + (
-            particleCoupling
-          ? (scheme.C()/rhoRef)*kinematicCloud.SU(U)
-          : scheme.C()*fvm::Su(dimensionedVector(dimAcceleration, Zero), U)
-        )
     );
 }
 else
@@ -69,11 +64,6 @@ else
       + scheme.K()
       - scheme.C()*gradpn*pnPredCoef
       + scheme.C()*fvOptions(U)
-      + (
-            particleCoupling
-          ? (scheme.C()/rhoRef)*kinematicCloud.SU(U)
-          : scheme.C()*fvm::Su(dimensionedVector(dimAcceleration, Zero), U)
-        )
     );
 }
 

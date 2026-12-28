@@ -57,43 +57,42 @@ where a separate README is available with more info.
 
 ## Lagrangian particles and particle-wall adhesion
 
-Both RKSymFoam and RKSymProjFoam carry a Lagrangian cloud
-(basicKinematicCollidingCloud) of OpenFOAM's own lagrangianIntermediate
-library, which is evolved after the flow has been advanced over the time step.
-The cloud is one-way coupled unless "coupled true;" is set in its solution
-dictionary, in which case the density rho has to be given in
-constant/transportProperties and the momentum of the particles is added to the
-momentum equation of every stage. A cloud other than kinematicCloud is selected
-with the -cloud option.
+RKSymFoam and RKSymProjFoam track particles if a file
+constant/kinematicCloudProperties is present (another name is selected with the
+option -cloud). The cloud is a basicKinematicCollidingCloud of OpenFOAM's own
+lagrangianIntermediate library. It is evolved after each time step of the flow
+and is one-way coupled: it does not act on the flow. The fluid density rho has to
+be given in constant/transportProperties and gravity in constant/g.
 
-In libraries/lagrangianAdhesion a patch interaction model wallAdhesion is added,
-in which the fate of a particle hitting a wall, deposition or rebound, follows
-from an adhesion model instead of being prescribed. The patches are given as in
-localInteraction, with the extra interactionType "adhesion", and the model is
-selected with adhesionModel:
+The library libraries/lagrangianAdhesion adds a patch interaction model
+wallAdhesion, for which OpenFOAM does not have to be modified. On patches of type
+adhesion, deposition or rebound follows from one of two models, selected with
+adhesionModel:
 
-* hardSphere: the adhesive impulse of the extended hard-sphere model, from the
-Hamaker constant, the equilibrium separation delta0, the effective elasticity
-Ehat and the Hertzian contact time, is compared with the rebound impulse
-(Kosinski & Hoffmann 2009; Almohammed & Breuer 2016)
-* DLVO: the work needed to separate the particle from the wall against the van
-der Waals attraction and the double-layer repulsion is compared with its normal
-kinetic energy
+* hardSphere: adhesive impulse against rebound velocity
+* DLVO: van der Waals and double-layer forces against kinetic energy
 
-A particle that does not deposit rebounds with the restitution and friction
-coefficients of its patch. The model is registered for the kinematic, colliding
-and MPPIC clouds, so it is available to any solver that links the library, and
-it needs no change to OpenFOAM's own sources.
+The criteria, parameters and units are given in WallAdhesion.H. All parameters of
+the selected model have to be given.
 
-The models were taken from a version of the solver that modified OpenFOAM's
-lagrangianIntermediate library directly (types stickA and stickB of a modified
-localInteraction). Two corrections were needed. In the hard-sphere model the
-adhesive and the rebound impulse were compared after both had been negated, so
-that the condition was always satisfied and every particle deposited whatever
-its velocity. In the DLVO model the separation was taken as the distance between
-the particle and the centre of the face it hit, which is of the order of the
-cell size instead of the molecular separation, so that the adhesive energy was
-some eight orders of magnitude too small and no particle ever deposited.
+### Origin of the adhesion models
+
+The models originate from types stickA (hardSphere) and stickB (DLVO) of a
+modified localInteraction. The parameters are the same, but the results are not,
+because the following was changed:
+
+* stickA: the criterion compared a positive with a negative number, such that all
+particles deposited. The adhesive term is now compared with e Un
+* stickA: the adhesive term increased with impact velocity, as Un^(1/5). The
+contact time of a Hertzian contact decreases with it, as Un^(-1/5), which is also
+required for consistent dimensions
+* stickA: the mass was that of the parcel, it is now that of one particle
+* stickA: the tangential velocity after rebound was -mu Ut, it is now (1 - mu) Ut
+* stickB: the separation was the distance between the particle and a face centre,
+found with a wrong index. It is now delta0
+* stickB: the rebound uses e of the patch, entry restitution is not used
+
+The predictions of the models have not been compared with adhesion experiments.
 
 ### Test cases
 

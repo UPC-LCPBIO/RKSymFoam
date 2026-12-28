@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
     (
         "cloud",
         "name",
-        "Name of the cloud, default kinematicCloud"
+        "Name of the particle cloud, default kinematicCloud"
     );
 
     #include "addCheckCaseOptions.H"
@@ -153,10 +153,13 @@ int main(int argc, char *argv[])
         // 2. <simulationType laminar;> in constant/turbulenceProperties
         turbulence->correct();
 
-        Info<< nl << "Evolving " << kinematicCloud.name() << endl;
+        if (cloudPtr.valid())
+        {
+            Info<< nl << "Evolving " << cloudPtr->name() << endl;
 
-        muc = rhoc*turbulence->nu();
-        kinematicCloud.evolve();
+            mucPtr() = rhocPtr()*turbulence->nu();
+            cloudPtr->evolve();
+        }
 
         runTime.write();
 

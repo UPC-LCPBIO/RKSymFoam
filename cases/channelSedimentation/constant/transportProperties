@@ -10,5 +10,5 @@ transportModel  Newtonian;
 
 nu              1e-05;
 
-// Only read if the cloud is two-way coupled
+// Fluid density, needed for the forces on the particles
 rho             1.2;

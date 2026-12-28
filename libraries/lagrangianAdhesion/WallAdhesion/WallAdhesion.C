@@ -66,7 +66,7 @@ Foam::WallAdhesion<CloudType>::WallAdhesion
     delta0_(0.0),
     Ehat_(0.0),
     C_(0.0),
-    deltaTdiff_(-1.0),
+    deltaTdiff_(0.0),
     debyeLength_(0.0),
     zetaPotential_(0.0),
     permittivity_(0.0),
@@ -99,8 +99,7 @@ Foam::WallAdhesion<CloudType>::WallAdhesion
         {
             Ehat_ = this->coeffDict().getScalar("Ehat");
             C_ = this->coeffDict().getScalar("C");
-            deltaTdiff_ =
-                this->coeffDict().template getOrDefault<scalar>("deltaTdiff", -1.0);
+            deltaTdiff_ = this->coeffDict().getScalar("deltaTdiff");
             break;
         }
         case amDLVO:
@@ -109,15 +108,7 @@ Foam::WallAdhesion<CloudType>::WallAdhesion
             zetaPotential_ = this->coeffDict().getScalar("zetaPotential");
             permittivity_ = this->coeffDict().getScalar("permittivity");
             adhesionThreshold_ =
-                this->coeffDict().template getOrDefault<scalar>("adhesionThreshold", 1.0);
-
-            if (separationWorkCoeff() <= 0)
-            {
-                WarningInFunction
-                    << "The double-layer repulsion exceeds the van der Waals "
-                    << "attraction at delta0: no particle will deposit on an "
-                    << "adhesion patch" << endl;
-            }
+                this->coeffDict().getScalar("adhesionThreshold");
             break;
         }
     }
@@ -294,29 +285,24 @@ bool Foam::WallAdhesion<CloudType>::deposits
     {
         case amHardSphere:
         {
-            // Rebound impulse of the hard-sphere model
-            const scalar Jr = (1.0 + e)*m*Un;
+            // Adhesive impulse per unit mass
+            const scalar Uad =
+                C_*pow(sqr(Ehat_)/(pow3(m)*max(Un, ROOTVSMALL)), 0.2)
+               *Hamaker_/sqr(delta0_)*pow(r, 0.8)*deltaTdiff_;
 
-            // Adhesive impulse: the van der Waals force at the equilibrium
-            // separation, A r/(6 delta0^2), acting over the difference between
-            // the restitution and the compression time. The Hertzian contact
-            // time scales as (m^2/(r Ehat^2 Un))^(1/5)
-            const scalar tauC =
-                pow(sqr(m)/(r*sqr(Ehat_)*max(Un, ROOTVSMALL)), 0.2);
-
-            const scalar Ja =
-                C_*Hamaker_*r/(6.0*sqr(delta0_))*tauC*deltaTdiff(e);
-
-            return Ja > Jr;
+            return Uad > e*Un;
         }
         case amDLVO:
         {
-            // Work to separate the particle from the wall against the DLVO
-            // forces, against its normal kinetic energy
-            const scalar W = separationWorkCoeff()*r;
-            const scalar Ek = 0.5*m*sqr(Un);
+            const scalar eps0 = 8.854e-12;
 
-            return adhesionThreshold_*W > Ek;
+            const scalar Fvdw = Hamaker_*r/(6.0*sqr(delta0_));
+
+            const scalar Fedl =
+                4.0*constant::mathematical::pi*permittivity_*eps0*r
+               *sqr(zetaPotential_)*exp(-delta0_/debyeLength_)/debyeLength_;
+
+            return (Fvdw - Fedl)*r > adhesionThreshold_*0.5*m*sqr(Un);
         }
     }
 
@@ -513,11 +499,11 @@ void Foam::WallAdhesion<CloudType>::info(Ostream& os)
 
     forAll(npe, i)
     {
-        Pstream::listCombineReduce(npe[i], plusEqOp<label>());
-        Pstream::listCombineReduce(nps[i], plusEqOp<label>());
-        Pstream::listCombineReduce(npr[i], plusEqOp<label>());
-        Pstream::listCombineReduce(mpe[i], plusEqOp<scalar>());
-        Pstream::listCombineReduce(mps[i], plusEqOp<scalar>());
+        Pstream::listCombineGather(npe[i], plusEqOp<label>());
+        Pstream::listCombineGather(nps[i], plusEqOp<label>());
+        Pstream::listCombineGather(npr[i], plusEqOp<label>());
+        Pstream::listCombineGather(mpe[i], plusEqOp<scalar>());
+        Pstream::listCombineGather(mps[i], plusEqOp<scalar>());
 
         npe[i] = npe[i] + npe0[i];
         nps[i] = nps[i] + nps0[i];
