@@ -1,0 +1,12 @@
+FoamFile
+{
+  version 2.0; format ascii; class dictionary; object topoSetDict;
+}
+// Particles that leave the core, r > 0.3 mm, do not come back and are removed
+actions
+(
+    { name core; type cellSet; action new; source cylinderToCell;
+      p1 (0 0 -1); p2 (0 0 1); radius 3e-4; }
+    { name core; type faceSet; action new; source cellToFace; set core; option outside; }
+    { name coreEdge; type faceZoneSet; action new; source setToFaceZone; faceSet core; }
+);

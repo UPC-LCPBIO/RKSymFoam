@@ -45,8 +45,15 @@ Description
       modelling choice of the original implementation, and much larger than the
       work of the van der Waals force, which is Fvdw delta0.
 
-    A particle that does not deposit rebounds with e and mu of the patch. The
-    velocity lost to adhesion in a rebound is not modelled.
+    Both criteria are equivalent to Un < Ucrit, a critical velocity. A particle
+    that does not deposit rebounds with e and mu of the patch. In the hardSphere
+    model its normal velocity is
+
+        Un' = e sqrt(Un^2 - Ucrit^2)
+
+    the energy balance of Wall et al. (1990), Aerosol Sci. Technol. 12, 926-946,
+    in which the loss to adhesion does not depend on the impact velocity. In the
+    DLVO model it is e Un, the loss to adhesion is not modelled.
 
     Both models originate from types stickA and stickB of a modified
     localInteraction. See the README for the differences.
@@ -168,11 +175,10 @@ private:
 
     // Private Member Functions
 
-        //- Whether the particle deposits, from the adhesion model
-        bool deposits
+        //- Normal velocity below which the particle deposits
+        scalar criticalVelocity
         (
             const typename CloudType::parcelType& p,
-            const scalar Un,
             const scalar e
         ) const;
 

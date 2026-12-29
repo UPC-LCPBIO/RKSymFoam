@@ -6,4 +6,8 @@ LubricationForce/makeLubricationForce_basicKinematicCloud.C
 LubricationForce/makeLubricationForce_basicKinematicCollidingCloud.C
 LubricationForce/makeLubricationForce_basicKinematicMPPICCloud.C
 
+ColloidTransport/makeColloidTransport_basicKinematicCloud.C
+ColloidTransport/makeColloidTransport_basicKinematicCollidingCloud.C
+ColloidTransport/makeColloidTransport_basicKinematicMPPICCloud.C
+
 LIB = $(FOAM_USER_LIBBIN)/libLagrangianAdhesion

@@ -96,6 +96,14 @@ hardSphere has been compared with the impact experiments of Wall et al. (1990) i
 cases/wallImpact: its coefficients need calibration, and its dependence on
 particle size is too weak. DLVO has not been compared with experiments.
 
+### Colloids
+
+The particles of the cloud have inertia, which is not practical for colloids in a
+liquid: micrometre particles adapt to the flow within a microsecond, and deposit in
+minutes. The cloud function colloidTransport replaces the equation of motion by
+drift and Brownian diffusion, with the hydrodynamic effect of the wall and van der
+Waals attraction. See ColloidTransport.H and cases/impingingJet.
+
 ### Test cases
 
 * cases/particleChannel: plane channel with particles injected at the inlet and
@@ -103,6 +111,8 @@ an adhesion patch on the walls, a starting point for your own set-up
 * cases/channelSedimentation: deposition of particles settling from a laminar
 channel flow, with its exact solution in compare.py
 * cases/wallImpact: rebound and deposition of single particles against experiments
+* cases/impingingJet: colloid deposition from an impinging jet, against a separate
+solution and experiments
 
 ## Authors
 

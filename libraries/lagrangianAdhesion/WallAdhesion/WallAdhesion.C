@@ -269,14 +269,12 @@ Foam::volScalarField& Foam::WallAdhesion<CloudType>::massStick()
 
 
 template<class CloudType>
-bool Foam::WallAdhesion<CloudType>::deposits
+Foam::scalar Foam::WallAdhesion<CloudType>::criticalVelocity
 (
     const typename CloudType::parcelType& p,
-    const scalar Un,
     const scalar e
 ) const
 {
-    // Un is the normal velocity towards the wall, positive, of one particle;
     // nParticle is not involved, the collision is that of a single particle
     const scalar r = 0.5*p.d();
     const scalar m = p.mass();
@@ -285,12 +283,18 @@ bool Foam::WallAdhesion<CloudType>::deposits
     {
         case amHardSphere:
         {
-            // Adhesive impulse per unit mass
-            const scalar Uad =
-                C_*pow(sqr(Ehat_)/(pow3(m)*max(Un, ROOTVSMALL)), 0.2)
+            // The adhesive impulse per unit mass is B Un^(-1/5), and equals the
+            // rebound velocity e Un at the critical velocity
+            const scalar B =
+                C_*pow(sqr(Ehat_)/pow3(m), 0.2)
                *Hamaker_/sqr(delta0_)*pow(r, 0.8)*deltaTdiff_;
 
-            return Uad > e*Un;
+            if (B <= 0)
+            {
+                return 0;
+            }
+
+            return e > SMALL ? pow(B/e, 5.0/6.0) : VGREAT;
         }
         case amDLVO:
         {
@@ -302,11 +306,21 @@ bool Foam::WallAdhesion<CloudType>::deposits
                 4.0*constant::mathematical::pi*permittivity_*eps0*r
                *sqr(zetaPotential_)*exp(-delta0_/debyeLength_)/debyeLength_;
 
-            return (Fvdw - Fedl)*r > adhesionThreshold_*0.5*m*sqr(Un);
+            const scalar E = (Fvdw - Fedl)*r;
+
+            if (E <= 0)
+            {
+                return 0;
+            }
+
+            return
+                adhesionThreshold_ > 0
+              ? sqrt(2.0*E/(adhesionThreshold_*m))
+              : VGREAT;
         }
     }
 
-    return false;
+    return 0;
 }
 
 
@@ -413,7 +427,10 @@ bool Foam::WallAdhesion<CloudType>::correct
 
             const scalar e = patchData_[patchi].e();
 
-            if (patchAdhesion_[patchi] && Un > 0 && deposits(p, Un, e))
+            const scalar Ucrit =
+                patchAdhesion_[patchi] ? criticalVelocity(p, e) : 0;
+
+            if (Un > 0 && Un < Ucrit)
             {
                 // Restore the absolute velocity before it is set to zero
                 U += Up;
@@ -424,7 +441,15 @@ bool Foam::WallAdhesion<CloudType>::correct
 
             if (Un > 0)
             {
-                U -= (1.0 + e)*Un*nw;
+                // Rebound velocity. In the hard-sphere model the energy lost to
+                // adhesion is that of an impact at the critical velocity, such
+                // that the rebound starts from zero at the critical velocity
+                const scalar Ureb =
+                    adhesionModel_ == amHardSphere
+                  ? e*sqrt(max(sqr(Un) - sqr(Ucrit), scalar(0)))
+                  : e*Un;
+
+                U -= (Un + Ureb)*nw;
 
                 if (patchAdhesion_[patchi])
                 {

@@ -1,0 +1,8 @@
+FoamFile
+{
+  version 2.0; format ascii; class dictionary; object transportProperties;
+}
+// Water at 22 C
+transportModel Newtonian;
+nu  9.565e-07;
+rho 997.8;

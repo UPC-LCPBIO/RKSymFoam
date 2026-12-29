@@ -84,7 +84,7 @@ that uses one.
 
 The implementation reproduces its own criterion, but the model does not reproduce
 Table 1: V* ~ d^(-5/6) for any coefficients, against a measured d^(-1.23) to
-d^(-1.80), and a rebound that ignores the energy lost to adhesion. See its README.
+d^(-1.80). The rebound has since been corrected for the energy lost to adhesion.
 
 ---
 
@@ -143,12 +143,12 @@ Also convenient: re-entrainment was negligible, even when the fluid velocity
 was raised by a factor of 200 after deposition. So "stick means stick" and
 no detachment model is needed.
 
-### Suggested case
+### Done: cases/impingingJet
 
-2D axisymmetric stagnation-point flow, analytic near-wall solution available,
-cheap mesh. Validate against Figure 1 first (favourable, no barrier) to
-settle the transport and the lubrication treatment. Only then turn the
-barrier on -- and when you do, expect to need heterogeneity, and say so.
+The transport agrees with a separate solution within 1-2%, and reproduces the minimum
+at 1 um. The measured fluxes are higher by 1.67 on average. The dataset is a less
+sharp test of the near-wall hydrodynamics than expected above: that difference, which
+the paper's own simulation shows too, is as large as the whole effect of the wall.
 
 ---
 
@@ -178,7 +178,7 @@ barrier on -- and when you do, expect to need heterogeneity, and say so.
 ## Order of work
 
 1. Wall Table 1, single-particle normal impact. Done, see cases/wallImpact.
-2. Johnson & Tong Figure 1, favourable impinging-jet deposition. Tests the
+2. (Done, cases/impingingJet) Johnson & Tong Figure 1, favourable deposition. Tests the
    near-wall transport and the lubrication treatment, with no adhesion model
    in the way.
 3. Konstandopoulos oblique criterion, if bends matter.

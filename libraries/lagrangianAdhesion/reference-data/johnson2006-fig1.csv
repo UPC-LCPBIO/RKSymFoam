@@ -1,0 +1,19 @@
+# Johnson & Tong (2006), Environ. Sci. Technol. 40, 5015-5021, doi:10.1021/es060450c
+# Figure 1: deposition flux divided by influent concentration [m/s] in an impinging
+# jet, in the ABSENCE of an energy barrier. "sim" is the paper's own simulation.
+# Digitised from the embedded 3300 x 2400 bitmap; one pixel is 0.5%, and the marker
+# positions reproduce the known jet velocities to 1.5%. No error bars are given.
+# U = mean velocity in the 1 mm jet for 0.01, 0.03 and 0.05 mL/min.
+d_um,U_m_s,glass_m_s,quartz_m_s,sim_m_s
+0.2,0.000212,2.21e-07,,9.41e-08
+0.2,0.000637,3.14e-07,,1.18e-07
+0.2,0.00106,4.11e-07,,1.62e-07
+0.5,0.000212,9.43e-08,1.02e-07,6.11e-08
+0.5,0.000637,1.51e-07,1.37e-07,8.39e-08
+0.5,0.00106,1.88e-07,2.14e-07,9.8e-08
+1.0,0.000212,7.59e-08,4.85e-08,5.47e-08
+1.0,0.000637,9.66e-08,1.06e-07,7.07e-08
+1.0,0.00106,1.42e-07,1.11e-07,8.57e-08
+2.0,0.000212,1.25e-07,1.86e-07,7.64e-08
+2.0,0.000637,1.52e-07,1.89e-07,7.79e-08
+2.0,0.00106,1.65e-07,2.73e-07,7.91e-08

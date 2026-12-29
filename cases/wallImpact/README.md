@@ -24,7 +24,7 @@ with the restitution coefficient that Wall et al. measured for that pair.
 ## Result
 
 The implementation is right: all 48 critical velocities bracket the closed form of
-the criterion. The model is not:
+the criterion. The critical velocities of the model are not:
 
 | target | exponent of d, measured | model | V*/V*_Wall, physical | calibrated | C |
 |---|---|---|---|---|---|
@@ -41,9 +41,9 @@ With the shipped coefficients V* is 10 to 50 times too low.
    coefficients, so no calibration can reproduce the measured slope. A calibrated
    model deposits too few of the small particles and too many of the large ones,
    and should not be extrapolated beyond the sizes it was fitted to.
-3. Rebound. The model switches from deposition to a rebound with the full e, at V*.
-   Measured rebound velocities start from zero there and approach e gradually,
-   Vr^2 = e^2 (Vi^2 - V*^2). At 1.1 V* that is 0.42 e, at 2 V* 0.87 e.
+3. Rebound. The model loses the adhesion energy, Vr^2 = e^2 (Vi^2 - V*^2), as in the
+   paper, and reproduces the measured curves as far as its V* is right. Before this
+   was added, particles rebounded with the full e from V* on.
 
 The rebound curves of the paper are compared through its two-parameter fit
 (Eq. 1 with Table 1), not through the measured points. V* of the paper is itself an
