@@ -2,4 +2,8 @@ WallAdhesion/makeWallAdhesion_basicKinematicCloud.C
 WallAdhesion/makeWallAdhesion_basicKinematicCollidingCloud.C
 WallAdhesion/makeWallAdhesion_basicKinematicMPPICCloud.C
 
+LubricationForce/makeLubricationForce_basicKinematicCloud.C
+LubricationForce/makeLubricationForce_basicKinematicCollidingCloud.C
+LubricationForce/makeLubricationForce_basicKinematicMPPICCloud.C
+
 LIB = $(FOAM_USER_LIBBIN)/libLagrangianAdhesion

@@ -18,12 +18,39 @@ import sys
 
 level = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
 
+# Optional: target size of the first cell at the wall, in micrometres. The default
+# keeps the original expansion ratio of 4. The particles here are 7-15 um across,
+# so with the default the near-wall cell is larger than the particle it is meant
+# to resolve; pass a smaller value to refine the wall layer at fixed cell count.
+firstCell = float(sys.argv[2])*1e-6 if len(sys.argv) > 2 else None
+
 D, Um, Rc, nu, rhop, rho = 3.95e-3, 3.86, 5.7, 1.5247e-05, 895.0, 1.2
 R = D/2
 Rb = Rc*R
 Li, Lb, Lo = 3*D, 0.5*math.pi*Rb, 2.5*D
 nc, nr = round(12*level), round(14*level)
 ni, nb, no = round(28*level), round(70*level), round(22*level)
+
+
+def expansionFor(firstCellSize, nCells, length):
+    """blockMesh expansion ratio (last/first cell) giving this first cell size."""
+    def first(ratio):
+        k = ratio**(1.0/(nCells - 1))
+        return length*(k - 1)/(k**nCells - 1) if abs(k - 1) > 1e-12 else length/nCells
+    lo, hi = 1.0, 1e6
+    for _ in range(200):
+        mid_ = (lo*hi)**0.5
+        if first(mid_) > firstCellSize:
+            lo = mid_
+        else:
+            hi = mid_
+    return (lo*hi)**0.5
+
+
+b = R/math.sqrt(2)                          # O-grid inner square half-width
+wallGrading = 4.0
+if firstCell is not None:
+    wallGrading = expansionFor(firstCell, nr, R - b)
 
 nParcels = 3000                             # per Stokes number
 stokes = [0.10, 0.17, 0.23, 0.28, 0.33, 0.37, 0.44, 0.57, 0.70, 0.90, 1.12]
@@ -32,7 +59,7 @@ header = ('FoamFile\n{\n    version     2.0;\n    format      ascii;\n'
           '    class       %s;\n    object      %s;\n}\n\n')
 
 # Straight pipe ---------------------------------------------------------------
-a, b = 0.44*R, R/math.sqrt(2)
+a = 0.44*R
 s = [0, Li, Li + Lb, Li + Lb + Lo]
 v, blocks, edges = [], [], []
 corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
@@ -45,7 +72,8 @@ for k, n in enumerate((ni, nb, no)):
     blocks.append((p, p+1, p+2, p+3, q, q+1, q+2, q+3, nc, nc, n, 1))
     for i in range(4):
         j = (i + 1) % 4
-        blocks.append((p+4+i, p+4+j, p+j, p+i, q+4+i, q+4+j, q+j, q+i, nc, nr, n, 4))
+        blocks.append((p+4+i, p+4+j, p+j, p+i, q+4+i, q+4+j, q+j, q+i, nc, nr, n,
+                       wallGrading))
         walls[k].append((p+4+i, p+4+j, q+4+j, q+4+i))
 for k in range(4):
     for i in range(4):
