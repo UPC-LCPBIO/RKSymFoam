@@ -1,0 +1,21 @@
+FoamFile
+{
+  version 2.0; format ascii; class dictionary; object controlDict;
+}
+
+libs ("libLagrangianAdhesion.so");
+application     RKSymProjFoam;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         4e-6;
+deltaT          5e-7;
+writeControl    timeStep;
+writeInterval   8;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  12;
+writeCompression off;
+timeFormat      general;
+timePrecision   10;
+runTimeModifiable false;

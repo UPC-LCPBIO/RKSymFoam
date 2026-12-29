@@ -92,7 +92,9 @@ required for consistent dimensions
 found with a wrong index. It is now delta0
 * stickB: the rebound uses e of the patch, entry restitution is not used
 
-The predictions of the models have not been compared with adhesion experiments.
+hardSphere has been compared with the impact experiments of Wall et al. (1990) in
+cases/wallImpact: its coefficients need calibration, and its dependence on
+particle size is too weak. DLVO has not been compared with experiments.
 
 ### Test cases
 
@@ -100,6 +102,7 @@ The predictions of the models have not been compared with adhesion experiments.
 an adhesion patch on the walls, a starting point for your own set-up
 * cases/channelSedimentation: deposition of particles settling from a laminar
 channel flow, with its exact solution in compare.py
+* cases/wallImpact: rebound and deposition of single particles against experiments
 
 ## Authors
 

@@ -62,8 +62,9 @@ extends the criterion to oblique impact and is the companion to read.
 
 **(b) The adhesion surface energy is a fit, not a prediction.** This is the
 important one. Fitting the Rogers & Reed elastic-plastic model to the data
-required surface energies of 0.28-0.47 J/m2 (Table 2), whereas dispersive
-surface-energy theory predicts 0.13-0.17 J/m2 for the same pairs. The paper
+required surface energies of 0.34 and 0.38 J/m2 for molybdenum and silicon
+(Table 2), whereas dispersive surface energies give 0.13-0.17 J/m2 for these two.
+For mica the fitted 0.28 J/m2 agrees with direct measurements. The paper
 states the discrepancy plainly and concludes that the particle size
 dependence can be fitted by the Rogers and Reed theory, consistent with a
 contribution to particle adhesion from both plastic deformation and surface
@@ -79,13 +80,11 @@ deposition dataset is a **fit with a tuned surface energy**, not a prediction
 from independently measured material properties. Worth saying so in any paper
 that uses one.
 
-### Suggested case
+### Done: cases/wallImpact
 
-Single particle, normal impact, no flow: fire each diameter at a flat wall
-over 1-20 m/s, record incident and rebound velocity, and compare the
-restitution curve and the zero-rebound intercept against Table 1. No mesh
-convergence, no turbulence model, no seeding convention. If `hardSphere`
-cannot reproduce this, nothing downstream is meaningful.
+The implementation reproduces its own criterion, but the model does not reproduce
+Table 1: V* ~ d^(-5/6) for any coefficients, against a measured d^(-1.23) to
+d^(-1.80), and a rebound that ignores the energy lost to adhesion. See its README.
 
 ---
 
@@ -178,7 +177,7 @@ barrier on -- and when you do, expect to need heterogeneity, and say so.
 
 ## Order of work
 
-1. Wall Table 1, single-particle normal impact. Unit test for `hardSphere`.
+1. Wall Table 1, single-particle normal impact. Done, see cases/wallImpact.
 2. Johnson & Tong Figure 1, favourable impinging-jet deposition. Tests the
    near-wall transport and the lubrication treatment, with no adhesion model
    in the way.
