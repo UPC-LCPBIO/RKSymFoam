@@ -1,0 +1,35 @@
+# Wall, John, Wang & Goren (1990), Aerosol Sci. Technol. 12:926-946
+# doi:10.1080/02786829008959404, Table 1
+# "Energy Balance Equation Fitting Parameters and the Calculated Critical
+#  Limits for Ammonium Fluorescein Particles Impacting Various Targets"
+#
+# Particles: solid monodisperse ammonium fluorescein spheres, rho = 1350 kg/m3
+#            (1.35 +/- 0.02 e3), diameters accurate to +/- 1%.
+# Impacts:   NORMAL incidence only, in air.
+# adhesionEnergy = |E_i - E_r|, the fitted adhesion energy  [1e-7 microJ]
+# e              = coefficient of restitution (fitted, high-velocity intercept)
+# Vcrit          = critical velocity for rebound             [m/s]
+# Ecrit          = critical energy for rebound               [1e-7 microJ]
+#
+# Vcrit is obtained by extrapolating the energy balance equation to zero
+# rebound velocity, i.e. it is a fitted extrapolation, not a direct reading.
+#
+target,note,d_um,adhesionEnergy_e-7uJ,e,Vcrit_m_s,Ecrit_e-7uJ
+molybdenum,,2.58,0.49,0.80,3.55,0.77
+molybdenum,,3.44,0.60,0.80,2.56,0.94
+molybdenum,,4.90,0.73,0.81,1.63,1.10
+molybdenum,,6.89,0.87,0.81,1.07,1.33
+silicon,,2.58,0.78,0.77,4.63,1.31
+silicon,,3.44,0.90,0.77,3.25,1.52
+silicon,,4.90,1.03,0.81,1.96,1.60
+silicon,,6.89,1.13,0.84,1.18,1.62
+mica,,2.58,0.71,0.75,4.55,1.26
+mica,,3.44,0.66,0.76,2.83,1.16
+mica,Po-210 discharged,3.44,0.63,0.76,2.74,1.08
+mica,,4.90,0.69,0.75,1.72,1.23
+mica,,6.89,0.62,0.78,0.93,1.00
+tedlar,,2.58,3.31,0.73,9.60,5.61
+tedlar,,3.44,2.65,0.75,5.69,4.66
+tedlar,,4.90,2.13,0.76,2.96,3.67
+tedlar,gold coated 8.3 nm,4.90,1.75,0.75,2.72,3.08
+tedlar,,6.89,1.78,0.76,1.64,3.09

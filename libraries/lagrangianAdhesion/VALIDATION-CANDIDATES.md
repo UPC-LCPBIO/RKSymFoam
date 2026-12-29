@@ -1,120 +1,186 @@
 # Experiments for validating the adhesion models
 
-Candidate reference data for `hardSphere` and `DLVO`, collected after the
-`cases/bend90` exercise showed that Pui et al. (1987) cannot test either model.
+Reference data for `hardSphere` and `DLVO`, collected after the `cases/bend90`
+exercise showed that Pui et al. (1987) cannot test either model.
+
+Two papers have now been read in full and are the basis of what follows:
+Wall, John, Wang & Goren (1990) and Johnson & Tong (2006). The rest are
+marked where they are cited.
 
 ## Why the bend was the wrong test
 
 Pui's aerosol is oleic-acid-tagged liquid droplets. A liquid droplet that
 touches the wall stays there, so the sticking criterion never fires: every
 wall contact is a deposition whatever the model says. Switching adhesion on
-and off changes nothing. The 10-point discrepancy we chased is a
-near-wall-transport problem, not an adhesion problem.
+and off changes nothing. The 10-point discrepancy we chased is a near-wall
+transport problem, not an adhesion problem.
 
 A useful adhesion test needs **solid** particles under conditions where a
 measurable fraction of wall contacts does *not* result in deposition.
 
-## Two kinds of data, and the order to use them
+---
 
-1. **Single-particle impact.** Incident and rebound velocity measured
-   directly, giving the restitution coefficient or the critical sticking
-   velocity. No flow solver stands between the model and the measurement, so
-   a disagreement is the model's. This is the first test.
-2. **System-level deposition.** Deposition rate or efficiency against a
-   control parameter, with the criterion embedded in the Lagrangian solver.
-   Necessary, but convolved with the turbulence and near-wall modelling —
-   exactly the ambiguity that made `bend90` unresolvable.
+## 1. `hardSphere` — Wall et al. (1990)
 
-## For the hard-sphere (momentum/impulse) model — dry aerosol
+[Wall, John, Wang & Goren 1990](https://doi.org/10.1080/02786829008959404),
+*Aerosol Sci. Technol.* **12**:926-946.
 
-- **[Wall, John, Wang & Goren 1990](https://doi.org/10.1080/02786829008959404)**
-  (not read in full). The canonical dataset. Incoming and rebounding
-  velocities measured by laser Doppler velocimetry within several particle
-  diameters of the surface; monodisperse ammonium fluorescein spheres
-  2.6–6.9 µm; targets polished molybdenum and silicon, cleaved mica, and a
-  fluorocarbon polymer; normal impacts from ~1 m/s (near the bounce
-  threshold) to 100 m/s (well into plastic damage). Yields restitution
-  coefficient against incident normal velocity — precisely the curve a
-  momentum-based adhesion model predicts. Widely reused as the benchmark
-  (e.g. Kim & Dunn, *J. Aerosol Sci.* **38** (2007) 532–549). Normal impacts
-  only.
+**This is a tabulated dataset, not a figure to digitise.** Table 1 gives, for
+four target materials at four particle diameters: the fitted adhesion energy,
+the coefficient of restitution, the critical velocity for rebound, and the
+critical energy. Transcribed in `reference-data/wall1990-table1.csv`;
+Table 2's Rogers-Reed fitting parameters in `wall1990-table2.csv`.
 
-- **[Dahneke 1971](https://doi.org/10.1016/0021-9797%2871%2990302-X)** and
-  **[Dahneke 1975](https://doi.org/10.1016/0021-9797%2875%2990083-1)**
-  (not read in full). The original critical-approach-velocity theory and
-  bounce measurements on ~1.3 µm polystyrene latex spheres against quartz.
-  Smaller and older than Wall's, but it is the criterion our `hardSphere`
-  model descends from, and it is still the second curve people plot.
+**What was measured.** Incoming and rebounding velocities by laser Doppler
+velocimetry, as close as 10 um from the surface to minimise extrapolation to
+the values at impact. Solid monodisperse ammonium fluorescein spheres
+(density 1350 kg/m3, diameters accurate to +/-1%) at 2.58, 3.44, 4.90 and
+6.89 um, plus a 0.516 um tracer used to establish the flow field. Targets:
+polished molybdenum and silicon, cleaved muscovite mica, and Tedlar (a
+deformable fluorocarbon polymer). Impact velocities 1 to 100 m/s. Second
+bounces were used to reach the lowest velocities.
 
-- **[Konstandopoulos 2006](https://doi.org/10.1016/j.jaerosci.2005.05.019)**
-  (not read in full). Extends the sticking/rebound criterion to oblique
-  impact, including the critical impact angle. Relevant because in a bend or
-  a vessel almost no impact is normal, and the two experiments above are
-  normal-incidence only.
+**What it constrains.** At low velocity (< 20 m/s) the velocity ratio depends
+on target material through the adhesion surface energy; above ~40 m/s it does
+not, because plastic deformation in the particle dominates and the particle
+has a lower elastic yield limit than molybdenum, silicon or mica. Critical
+velocities run 1.07-3.55 m/s on molybdenum and 1.64-9.60 m/s on Tedlar.
+Auxiliary experiments with a Po-210 discharge source on mica, and with a
+gold-coated Tedlar target, showed no significant electrostatic contribution
+to adhesion -- so the model does not need an electrostatic term here.
 
-- **[Kvasnak, Ahmadi, Bayer & Gaynes 1993](https://doi.org/10.1016/0021-8502%2893%2990047-D)**
-  (not read in full). Deposition rate in a horizontal turbulent channel
-  (duct 15 cm wide, 2.5 cm high), irregularly shaped dust particles.
-  Deposition velocity against particle relaxation time.
+### Two caveats that bound what this can validate
 
-  This is the system-level case that
-  **[Almohammed & Breuer 2016](https://doi.org/10.1016/j.ijmultiphaseflow.2016.06.013)**
-  (not read in full) used to validate a momentum-based particle–wall
-  adhesion model — the same family as our `hardSphere`, with the adhesive
-  impulse built from the compression and restitution intervals, and a
-  sticking/sliding distinction after impact. They compare against Kvasnak's
-  data, against the energy-based model of Fan & Ahmadi (1993), and against
-  Wood's (1981) empirical correlation. So unlike Pui, there is a published
-  computational result in the same regime to check against.
+**(a) Normal incidence only.** Every impact in this paper is normal to the
+surface. The paper itself notes that Wang and John (1988) found bounce can
+occur at smaller impact angles even when the normal velocity component is
+below the critical velocity for 90-degree bounce. So Table 1 validates the
+normal-impact criterion and says nothing about the oblique behaviour that
+dominates in a bend or a vessel. [Konstandopoulos
+2006](https://doi.org/10.1016/j.jaerosci.2005.05.019) (not read in full)
+extends the criterion to oblique impact and is the companion to read.
 
-  Caveats: the particles are irregular rather than spherical, and in a
-  *horizontal* duct gravitational settling contributes to floor deposition
-  (Kvasnak & Ahmadi 1996 added a correction for it). A vertical channel
-  removes that but also removes part of the deposition signal.
+**(b) The adhesion surface energy is a fit, not a prediction.** This is the
+important one. Fitting the Rogers & Reed elastic-plastic model to the data
+required surface energies of 0.28-0.47 J/m2 (Table 2), whereas dispersive
+surface-energy theory predicts 0.13-0.17 J/m2 for the same pairs. The paper
+states the discrepancy plainly and concludes that the particle size
+dependence can be fitted by the Rogers and Reed theory, consistent with a
+contribution to particle adhesion from both plastic deformation and surface
+energy, but that the required surface energy parameter is considerably
+higher than expected -- and that there is currently no comprehensive theory
+for particle impact which incorporates all the components of energy loss.
+It also reports that the Fichman and Pnueli model greatly underestimates the
+critical velocity and its particle-size dependence, even with its equations
+corrected.
 
-## For the DLVO model — liquid, and the family relevant to ADHERE
+Consequence for us: a momentum/impulse adhesion model reproducing a
+deposition dataset is a **fit with a tuned surface energy**, not a prediction
+from independently measured material properties. Worth saying so in any paper
+that uses one.
 
-The decisive advantage here: **ionic strength tunes the energy barrier over
-orders of magnitude while leaving the hydrodynamics unchanged.** That
-isolates the quantity the model actually computes, which a deposition-vs-Stokes
-curve never does. Reported attachment efficiencies range from ~0.02 at a few
-mM to ~0.7 at a few hundred mM — a two-decade swing from one knob.
+### Suggested case
 
-- **[Elimelech & O'Melia 1990](https://doi.org/10.1021/es00080a012)**
-  (not read in full). Packed-bed columns of monodisperse spheres; attachment
-  efficiency against ionic strength. The reference point for the deviation
-  of measured attachment from DLVO-predicted barriers.
+Single particle, normal impact, no flow: fire each diameter at a flat wall
+over 1-20 m/s, record incident and rebound velocity, and compare the
+restitution curve and the zero-rebound intercept against Table 1. No mesh
+convergence, no turbulence model, no seeding convention. If `hardSphere`
+cannot reproduce this, nothing downstream is meaningful.
 
-- **[Adamczyk & Weroński 1999](https://doi.org/10.1016/S0001-8686%2899%2900009-3)**
-  (not read in full). Review confronting DLVO theory with impinging-jet cells
-  and packed-bed columns of monodisperse spheres. The right entry point:
-  it collects the datasets and states where the theory fails.
+---
 
-- **[Johnson & Tong 2006](https://doi.org/10.1021/es060450c)**
-  (not read in full). Impinging jet with carboxylate microspheres over NaCl
-  0.001–0.1 M, with direct (evanescent-field) observation of deposition, and
-  — note — explicit treatment of fluid drag and hydrodynamic retardation near
-  the surface. That is the same lubrication problem `LubricationForce` ran
-  into, addressed by people who had to get it right to interpret their own
-  data.
+## 2. `DLVO` — Johnson & Tong (2006), and a warning
 
-- **[Meinders, Noordmans & Busscher 1992](https://doi.org/10.1016/0021-9797%2892%2990026-I)**
-  (not read in full). Parallel-plate flow chamber with a phase-contrast
-  microscope, giving adsorption *and* desorption rates in situ as functions
-  of time, with clear trends in ionic strength and flow rate. Time-resolved
-  rather than endpoint, so it also tests detachment.
+[Johnson & Tong 2006](https://doi.org/10.1021/es060450c),
+*Environ. Sci. Technol.* **40**:5015-5021.
 
-## Suggested order
+Impinging jet, fully specified geometry: suspension injected downward through
+a 1 mm i.d. capillary onto a transparent glass or quartz substratum 1 mm away,
+with four 0.5 mm i.d. outlets 12.5 mm from the inlet. Carboxylate-modified
+polystyrene latex microspheres at 0.2, 0.5, 1.0 and 2.0 um. Flow rates 0.01,
+0.03 and 0.05 mL/min, i.e. jet velocities 2.12e-4 to 1.06e-3 m/s. pH 6.72
+(MOPS buffer), 22 C. Deposition counted directly by total internal reflection
+fluorescence microscopy over a 450 x 336 um window, the evanescent field
+reaching under ~150 nm. 42 experiments in all.
 
-1. **Wall et al. 1990** — restitution vs impact velocity, no flow solver in
-   the loop. A unit test for `hardSphere`, runnable as a single-particle
-   impact case.
-2. **Kvasnak 1993 / Almohammed & Breuer 2016** — the dry system-level case,
-   with a published computational comparison in the same regime.
-3. **An impinging-jet ionic-strength sweep** (Johnson & Tong, or a dataset
-   from Adamczyk's review) for `DLVO`.
+### The warning: Figure 2 is not a DLVO validation
 
-For ADHERE the impinging jet is the best geometry to build: stagnation-point
-flow is axisymmetric with an analytic near-wall solution, so a 2D
-axisymmetric mesh is cheap and the flow field is not in question — and the
-only thing varying across the dataset is the energy barrier.
+With an energy barrier present (0.05 M NaCl), the calculated DLVO barriers
+are 102, 423, 1176 and 2655 kT for the 0.2, 0.5, 1.0 and 2.0 um spheres.
+Classical DLVO therefore predicts **no deposition at all** -- and the paper's
+own simulations confirm it: simulated deposition fluxes to a like-charged
+impinging surface were zero under the experimental conditions, insensitive to
+the zeta potentials wherever the resulting barrier exceeded several tens of
+kT. Yet deposition is observed for all four sizes. The paper concludes that
+the observed deposition cannot be explained without local features that
+reduce or eliminate the energy barrier, and reproduces the measurements only
+by adding ~3e6 randomly distributed 35 nm "hetero domains" to the surface.
+
+So fitting our `DLVO` model to Figure 2 would not validate DLVO. It would be
+validating a surface-heterogeneity model wearing a DLVO coat. Any agreement
+would come from the heterogeneity parameters, which are unconstrained.
+
+### Figure 1 *is* the validation target
+
+In the **absence** of a barrier (favourable deposition, achieved either with
+amine-functionalised spheres at 0.001 M or at pH 2 and 0.05 M), the
+measurements are absolute deposition fluxes, ~1e-8 to 1e-6 m/s, for four
+sizes x three velocities x two substrata. The paper reports that the observed
+increase of deposition flux with fluid velocity was well matched by
+simulations including electric double layer, van der Waals, gravity,
+diffusion and fluid drag, and -- the useful part -- that the **observed
+minimum deposition flux at 1 um diameter was also well matched**, this
+minimum being explained by the interplay of diffusion, settling and fluid
+drag forces.
+
+That non-monotonic size dependence is a genuinely sharp test, and it is a
+test of exactly the machinery that `bend90` left ambiguous: near-wall
+transport with hydrodynamic retardation. Note the authors thank a colleague
+for help developing the hydrodynamic retardation functions -- they had to
+solve the same lubrication problem `LubricationForce` ran into, and the
+dataset is sensitive to getting it right.
+
+Also convenient: re-entrainment was negligible, even when the fluid velocity
+was raised by a factor of 200 after deposition. So "stick means stick" and
+no detachment model is needed.
+
+### Suggested case
+
+2D axisymmetric stagnation-point flow, analytic near-wall solution available,
+cheap mesh. Validate against Figure 1 first (favourable, no barrier) to
+settle the transport and the lubrication treatment. Only then turn the
+barrier on -- and when you do, expect to need heterogeneity, and say so.
+
+---
+
+## Others not yet read
+
+- [Dahneke 1971](https://doi.org/10.1016/0021-9797%2871%2990302-X) and
+  [Dahneke 1975](https://doi.org/10.1016/0021-9797%2875%2990083-1)
+  (neither read in full) -- the original critical-velocity theory and
+  latex-sphere bounce measurements, the criterion `hardSphere` descends from.
+- [Kvasnak, Ahmadi, Bayer & Gaynes 1993](https://doi.org/10.1016/0021-8502%2893%2990047-D)
+  (not read in full) -- deposition rate in a horizontal turbulent channel,
+  irregular dust particles, deposition velocity vs relaxation time. The
+  system-level dry case, used by
+  [Almohammed & Breuer 2016](https://doi.org/10.1016/j.ijmultiphaseflow.2016.06.013)
+  (not read in full) to validate a momentum-based adhesion model of the same
+  family as ours. Caveats: irregular particles; horizontal, so gravitational
+  settling contributes.
+- [Adamczyk & Weroński 1999](https://doi.org/10.1016/S0001-8686%2899%2900009-3)
+  (not read in full) -- review confronting DLVO with impinging-jet and
+  packed-bed data; the place to look for further datasets.
+- [Elimelech & O'Melia 1990](https://doi.org/10.1021/es00080a012)
+  (not read in full) -- packed-bed attachment efficiency vs ionic strength.
+- [Meinders, Noordmans & Busscher 1992](https://doi.org/10.1016/0021-9797%2892%2990026-I)
+  (not read in full) -- parallel-plate flow chamber, in-situ adsorption and
+  desorption rates.
+
+## Order of work
+
+1. Wall Table 1, single-particle normal impact. Unit test for `hardSphere`.
+2. Johnson & Tong Figure 1, favourable impinging-jet deposition. Tests the
+   near-wall transport and the lubrication treatment, with no adhesion model
+   in the way.
+3. Konstandopoulos oblique criterion, if bends matter.
+4. Only then a barrier case, with heterogeneity acknowledged.

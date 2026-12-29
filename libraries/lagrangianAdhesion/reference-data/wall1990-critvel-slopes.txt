@@ -1,0 +1,34 @@
+Wall et al. (1990): power-law dependence of critical velocity on particle
+diameter,  Vcrit ~ d^s.
+
+Values below are LEAST-SQUARES FITS COMPUTED HERE from the four diameters
+of Table 1 (wall1990-table1.csv), not read off the paper:
+
+  NH4Fl / molybdenum   -1.23
+  NH4Fl / silicon      -1.40
+  NH4Fl / mica         -1.59
+  NH4Fl / tedlar       -1.80
+
+The paper's Figure 13 prints a slope beside each series. Silicon, mica and
+tedlar agree with the above to within 0.03. Molybdenum does not: the label
+appeared to read -1.65 in the scan, which cannot be reconciled with Table 1
+(whose molybdenum entries the paper's own prose confirms -- "ranging from
+1.1 m/s (with dp = 6.89 um) to 3.6 m/s (with dp = 2.58 um) for molybdenum").
+The figure's text layer is too degraded to settle the label. UNRESOLVED:
+either the label was misread from the scan, or Figure 13's molybdenum fit
+covers a different set of points than Table 1. Use the computed values.
+
+What matters either way: the paper's headline result is that the measured
+dependence is STEEPER than classical adhesion theory. A classical dispersion
+interaction between undeforming surfaces (Hamaker 1937) gives a slope of -1;
+the paper states that all slopes for these widely different particle and
+surface combinations were significantly steeper than unity.
+
+Other datasets plotted alongside in Figure 13, from the scan and NOT
+cross-checked against their own sources:
+  Wang & John (1988)       -1.38
+  Cheng & Yeh (1979)       -1.26
+  D'Ottavio & Goren (1983) -1.54
+  Esmen et al. (1978)      -0.39   (the one case flatter than unity)
+  Rogers & Reed, Cu/glass  -3.26
+  Rogers & Reed, glass/Cu  -4.79

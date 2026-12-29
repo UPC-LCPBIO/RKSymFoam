@@ -1,0 +1,13 @@
+# Wall et al. (1990), Table 2: fitting parameters for the critical-velocity
+# particle-size dependence, via the Rogers & Reed (1984) elastic-plastic model.
+# kappa = (1 - nu^2)/xi, nu = 0.33 for the particle.
+# "yielding" says which body deforms plastically in the fit.
+# NOTE: the fitted surface energies below are 2-3x the 0.13-0.17 J/m2 that
+# dispersive surface-energy theory predicts for these pairs. The paper says
+# so explicitly. Treat Delta_gamma as a tuned parameter, not a prediction.
+#
+target,kappa_p_e-10_m2_N,kappa_s_e-10_m2_N,Y_e7_N_m2,yielding,dGamma_J_m2
+mica,7.6,0.100,6.8,particle,0.28
+molybdenum,7.6,0.028,7.4,particle,0.34
+silicon,7.6,0.050,7.4,particle,0.38
+tedlar,7.6,4.5,5.8,target,0.47
