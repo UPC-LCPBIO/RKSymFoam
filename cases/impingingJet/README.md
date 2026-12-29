@@ -42,8 +42,8 @@ per case, statistical error 1%:
   errors, mean +1.3%). The theory shares the formulas for the mobility and the
   stagnation flow of step 1, but nothing else.
 * Against the measurements: the minimum at 1 um and, up to 1 um, the increase with
-  velocity are reproduced. The measured flux is higher in 11 of 12 cases, by 1.67 on
-  average (geometric mean of the ratios, 1.15 to 2.06).
+  velocity are reproduced. 20 of the 21 measured points are higher, and
+  averaged over glass and quartz the ratio is 1.15 to 2.06, 1.67 in the mean.
 * The simulation of Johnson & Tong is below their measurements as well. They
   mention the influent concentration and the flow field as possible causes.
 * For 2 um the measured flux increases with velocity, the computed one does not. It is
